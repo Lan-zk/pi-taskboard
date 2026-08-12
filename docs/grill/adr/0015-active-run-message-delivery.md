@@ -37,7 +37,7 @@
 
 用户停止当前 Run，或 worker/服务异常退出时，尚未交付的补充消息和后续消息不得静默丢失。
 
-- 未交付的补充消息恢复为可编辑草稿；
+- 未进入 Pi 队列的补充消息可恢复为可编辑草稿；已经 dispatching 但无法证明是否被 Pi 消费的消息不得伪装为未交付；
 - 后续 Run 继续保留为 `queued`，但在异常恢复后启动前应重新确认 Session 和 Task 的执行状态；
 - 已交付给 Pi 的补充消息保留在当前 Run 历史中，即使 Run 随后失败或中断。
 
@@ -46,3 +46,5 @@
 “补充当前要求”是活跃 Run 时的默认发送动作；“完成后再处理”必须作为清晰可发现的次要动作提供，而不是要求用户记忆快捷键。CLI/TUI 可以沿用 Pi 的键盘操作，但 Web UI 需要可见文案或发送菜单。
 
 本决策利用 Pi 已有的 steering 和 follow-up 能力，但持久队列、状态展示和恢复仍由 Pi Taskboard 管理，不能只依赖 worker 进程内存。
+
+Pi 0.84.1 只有整队列 `clearQueue()`，没有按 Taskboard message ID 删除。P0 因此一次只向 Pi dispatch 一条 steering；撤回和 stop 通过 Session worker 的串行通道执行 `abort()`、`clearQueue()` 并与 SQLite FIFO 对账。不能证明结果时建立 recovery hold，后续 queued Run 不得自动启动。

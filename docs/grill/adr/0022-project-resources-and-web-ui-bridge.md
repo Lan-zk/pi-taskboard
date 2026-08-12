@@ -26,7 +26,7 @@ Pi Taskboard 的 P0 支持会实际影响 Agent 工作方式的常用 Pi 项目�
 - `editor`：多行编辑；
 - 普通通知或状态信息：映射为 Web 提示和 Session 状态。
 
-待响应请求必须具有稳定 ID，并由 daemon 持久记录最小恢复状态。浏览器断线后重新连接时，仍能看到并完成尚未回答的请求。用户停止 Run 时，所有待响应请求一并取消。
+待响应请求必须具有稳定 ID、`runtime_start/run/runtime_shutdown` scope，并由 daemon 持久记录最小恢复状态。启动或关闭期请求可以没有 runId。浏览器断线后重新连接时，仍能看到并完成尚未回答的请求。timeout、AbortSignal、用户停止、channel close 与 daemon shutdown 必须收敛为唯一 durable 终态，且只能 resolve 一次。
 
 ## 明确不支持
 
@@ -47,5 +47,4 @@ P0 不模拟以下 TUI 专属能力：
 
 ## 实现依据
 
-Pi RPC/extension UI 已区分会阻塞的 `select/confirm/input/editor` 请求和通知/状态类请求，见 `D:\WorkLocal\HuanJ\nodejs\node_modules\@earendil-works\pi-coding-agent\docs\rpc.md:1147-1164`。Pi Taskboard 可以借鉴其消息语义，但 Web 请求的持久化、重连和取消由 Taskboard 自己负责。
-
+Pi RPC/extension UI 已区分会阻塞的 `select/confirm/input/editor` 请求和通知/状态类请求；锁版证据位于 `refer/pi@v0.84.1 (53fa77ccd8a279eb87e92294ef3687b03ff80112)/packages/coding-agent/docs/rpc.md` 与 `src/core/extensions/types.ts`。Pi Taskboard 可以借鉴其消息语义，但 Web 请求的持久化、重连和取消由 Taskboard 自己负责。

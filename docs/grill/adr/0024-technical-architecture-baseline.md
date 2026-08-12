@@ -86,7 +86,7 @@ packages/
 
 ## 为什么不是 Next.js
 
-`pi-web` 使用 Next.js 的主要收益是把 React UI 和本机 API 放进一个可发布 Node 包，而不是 SSR。其生产入口只启动一个 Next server，见 `E:\File\self\github\pi-web\bin\pi-web.js:60-69`；活跃 Pi Session 和启动锁则保存在该进程的 `globalThis` Map 中，见 `E:\File\self\github\pi-web\lib\rpc-manager.ts:1350-1370`，Pi SDK runtime 也直接创建在同一进程，见同文件 `:1522-1555`。
+`pi-web` 使用 Next.js 的主要收益是把 React UI 和本机 API 放进一个可发布 Node 包，而不是 SSR。其生产入口只启动一个 Next server，见 `refer/pi-web@a82cd54262e551e1153742938fd04a874a2a419d (v0.8.7-46-ga82cd54)/bin/pi-web.js:60-69`；活跃 Pi Session 和启动锁则保存在该进程的 `globalThis` Map 中，见 `refer/pi-web@a82cd54262e551e1153742938fd04a874a2a419d/lib/rpc-manager.ts:1350-1370`，Pi SDK runtime 也直接创建在同一进程，见同一固定 commit 的 `lib/rpc-manager.ts:1522-1555`。
 
 这对 pi-web 的前台单服务运行模型成立，但与 Pi Taskboard 已确认的全局 daemon、SQLite 权威状态和每 Session 独立 worker 冲突。使用 Next API Routes 会把 daemon 生命周期绑到 UI 框架；使用 Next static export 又只得到一个更复杂的 SPA 构建。因此直接采用 Vite 更清晰。
 
@@ -101,7 +101,6 @@ packages/
 - Electron main 不成为数据库或领域状态事实源；
 - 代价是安装体积与内存高于 Tauri。
 
-dashi 的当前 Tauri 包仍需额外捆绑 Node sidecar，并且启动器包含 macOS/Unix 专属进程实现，见 `E:\File\self\github\dashi-taskboard\scripts\prepare-tauri-app.mjs:114-139` 与 `E:\File\self\github\dashi-taskboard\src-tauri\src\main.rs:4-10`。它证明 Vite SPA 可以复用，但不能证明其桌面启动器可直接跨到 Windows。
+dashi 的当前 Tauri 包仍需额外捆绑 Node sidecar，并且启动器包含 macOS/Unix 专属进程实现，见 `refer/dashi-taskboard@25f48966d77bb7e6b839d4b379b5fad0108c2c9b (v0.2.2-17-g25f4896)/scripts/prepare-tauri-app.mjs:114-139` 与 `src-tauri/src/main.rs:4-10`。它证明 Vite SPA 可以复用，但不能证明其桌面启动器可直接跨到 Windows。
 
 Electron 只是后续首选，不进入 P0 交付范围；在实现桌面端前仍需单独完成安装体积、签名、公证、自动更新与 daemon 共存 spike。
-

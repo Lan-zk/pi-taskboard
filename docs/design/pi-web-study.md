@@ -1,8 +1,9 @@
-# pi-web 设计与实现对照研究
+# pi-web 设计与实现对照研究（历史／非规范）
 
 | 项 | 值 |
 |---|---|
 | 文档状态 | 历史研究附录；产品结论已被后续 ADR 与正式设计取代 |
+| 文档性质 | **历史／非规范（HISTORICAL / NON-NORMATIVE）**；不得作为实现、发布或安全契约 |
 | 更新日期 | 2026-08-11 |
 | pi-web 基线 | `@agegr/pi-web@0.8.8-beta.1` / `d9b534e1ad89c3fcae6a8e44380e97e0e7d5b666` |
 | pi-web 的 Pi 依赖 | `@earendil-works/pi-*` 精确锁定 0.84.0 |
@@ -10,7 +11,11 @@
 | 产品设计 | [product-design.md](./product-design.md) |
 | 技术概设 | [high-level-design.md](./high-level-design.md) |
 
+> **WATERMARK — HISTORICAL / NON-NORMATIVE**：本文只记录对 `pi-web` 的历史事实追踪和可迁移性分析，不是 Pi Taskboard 的产品、架构、安全或发布依据。内部研究问题编号为 **PW-01..PW-05**，不得与正式产品的 **D-01..D-06** 混用。
+>
 > 注意：本文写于 Web-managed Session、每 Session worker 和 ADR-0024 技术基线确认之前。其中关于 Open Request、existing TUI、session replacement 和 Browser 不直接管理 Session 的结论已经失效，不得作为实现契约。pi-web 的源码路径、SSE/cold-start/shutdown 等事实证据仍可用于追溯；当前产品与架构以链接的两份正式设计及 `docs/grill/` 为准。
+
+旧的 **Open Request → existing TUI** 接单、Browser 替换外部 Session，以及把 `pi-web` in-process registry 当作 Taskboard **P2 conversation runner** 的方案均已废弃。当前唯一规范来源是 [正式产品设计](./product-design.md)、[技术概要设计](./high-level-design.md) 和 [`docs/grill/` ADR](../grill/README.md)；本附录中的旧术语只为解释历史决策，不得据此新增接口或状态。
 
 版本与依赖基线来自 [`package.json:1-18,40-49`](https://github.com/agegr/pi-web/blob/d9b534e1ad89c3fcae6a8e44380e97e0e7d5b666/package.json#L1-L18)；Pi 四个核心包均精确固定为 0.84.0，而不是跟随浮动版本。
 
@@ -24,9 +29,9 @@
 4. 浏览器事件连接先建立订阅，再读取 snapshot；连接、snapshot、retry 都用 generation 隔离，SSE 不是持久事实源。
 5. 项目资源在构造 AgentSession 前经过 Pi project trust gate。
 
-这些经验主要适用于 Taskboard P2 conversation runner。P0 可以吸收连接恢复、canonicalization 和权限边界的原则，但不能照搬 `pi-web` 的 in-process registry、AgentSession、worktree 写操作或 Basic auth。
+这些经验曾用于 Taskboard 旧版 P2 conversation runner 的研究，不能作为当前架构契约。P0 可以吸收连接恢复、canonicalization 和上下文边界的原则，但不能照搬 `pi-web` 的 in-process registry、AgentSession、worktree 写操作或 Basic auth。
 
-双方的核心语义不同：`pi-web` 的 Browser 直接拥有它创建/恢复的 AgentSession；Taskboard P0 的 Browser 只创建持久 Open Request，由用户在一个已存在的 Pi TUI 中取得 lease 后替换当前 session。前者的进程内 singleflight 不能替代后者的跨进程 SQLite 状态机。
+双方的历史语义不同：`pi-web` 的 Browser 直接拥有它创建/恢复的 AgentSession；旧版 Taskboard 草案曾让 Browser 创建持久 Open Request，再由已有 Pi TUI 取得 lease 并替换当前 session。该旧流程已废弃；当前 Taskboard 以 ADR-0024 的 Browser → daemon → 每 Session worker 为准，前者的进程内 singleflight 不能替代后者的跨进程 SQLite 状态机。
 
 ## 2. 实际运行模型与证据
 
@@ -187,7 +192,7 @@ Taskboard P0 不需要复制 Agent event buffer，但采用同一不变量：服
 - prompt dispatch 歧义：[`hooks/useAgentSession.ts:1234-1328`](https://github.com/agegr/pi-web/blob/d9b534e1ad89c3fcae6a8e44380e97e0e7d5b666/hooks/useAgentSession.ts#L1234-L1328)
 - Browser client 区分显式 rejection 与 transport failure：[`lib/agent-client.ts:10-53`](https://github.com/agegr/pi-web/blob/d9b534e1ad89c3fcae6a8e44380e97e0e7d5b666/lib/agent-client.ts#L10-L53)、[`lib/agent-client.test.mjs:11-53`](https://github.com/agegr/pi-web/blob/d9b534e1ad89c3fcae6a8e44380e97e0e7d5b666/lib/agent-client.test.mjs#L11-L53)
 
-Taskboard 将 connection identity 扩展为 `{capabilityScope, bootId, instanceId?, generation}`，使用 capped exponential full jitter。Browser 连续失败后只在页面可见时低频 polling；Extension 在 TUI runtime 存活期间持续低频 reconcile。SSE 仍只提示刷新，不能直接执行 Open Request 状态转移或 Pi API。
+Taskboard 将 connection identity 扩展为 `{capabilityScope, bootId, instanceId?, generation}`，使用 capped exponential full jitter。Browser 连续失败后只在页面可见时低频 polling；Extension 在 worker runtime 存活期间持续低频 reconcile。SSE 仍只提示刷新，不能直接执行 Taskboard 状态转移或 Pi API；“Open Request”在此处仅指历史草案术语。
 
 ### 2.5 鉴权与本地安全边界
 
@@ -246,37 +251,37 @@ Taskboard 将 connection identity 扩展为 `{capabilityScope, bootId, instanceI
 
 | 调整 | 状态 | 文档位置 |
 |---|---|---|
-| 分离 Project 与 Development Context | 推荐基线，待 D-07 | 产品 PD-11、核心概念；概设第 10 节与 schema |
+| 分离 Project 与 Development Context | 推荐基线，待 PW-04 | 产品 PD-11、核心概念；概设第 10 节与 schema |
 | daemon 是 workspace identity 唯一签发者 | 已定 | 概设 10.2/10.3 |
-| P0 不管理 worktree 生命周期 | 推荐基线，待 D-08 | 产品 PD-12/非目标；概设 10.2 |
-| 缺失 linked worktree 不回退主 checkout | 推荐基线，待 D-07 | 产品 J7/FR-10；概设 10.2、G-22 |
+| P0 不管理 worktree 生命周期 | 推荐基线，待 PW-05 | 产品 PD-12/非目标；概设 10.2 |
+| 缺失 linked worktree 不回退主 checkout | 推荐基线，待 PW-04 | 产品 J7/FR-10；概设 10.2、G-22 |
 | SSE application-ready、generation 与 stale response 隔离 | 已定 | 产品 J6；概设第 13 节、G-21 |
-| P2 SDK 与 RPC adapter 分离 | 已定为设计约束；默认 adapter 待决策 | 概设 17.2；产品 D-05 |
+| P2 SDK 与 RPC adapter 分离 | 已定为设计约束；默认 adapter 待决策（PW-02） | 概设 17.2；旧版 P2 runner 草案 |
 | P2 runtime registry、run id、durability、trust 与 idle 门禁 | 已定为 P2 约束 | 概设 17.2、19.3 |
-| daemon 查询通道是否简化 | 待用户决策 | 产品 D-04 / ADR-017 |
-| Windows 扩展路径矩阵 | 待用户决策 | 产品 D-06 / ADR-019 |
+| daemon 查询通道是否简化 | 历史待确认问题（PW-01；不更新当前 P0 契约） | 旧版 Open Request 草案 |
+| Windows 扩展路径矩阵 | 历史待确认问题（PW-03；不更新当前 P0 契约） | 旧版 P2 runner 草案 |
 
 ## 6. 待用户决策与推荐
 
-### D-04：独立 descriptor 查询通道
+### PW-01：独立 descriptor 查询通道（历史问题）
 
 推荐 P0 暂时保留 UDS/named pipe，完成三平台 failure-injection spike 后再判断能否只保留 owner lock + atomic descriptor + HTTP proof。简化可减少平台代码，但 descriptor 丢失或 owner 卡死时的发现和诊断会变弱。
 
-### D-05：P2 runner transport
+### PW-02：P2 runner transport（历史问题）
 
 推荐 Node daemon 优先 in-process SDK，精确锁定 Pi 版本；若安全目标更重视 Agent/项目 extension 的崩溃隔离和独立升级，则选择 RPC child。该决定不影响 P0。
 
-### D-06：Windows 扩展路径语义
+### PW-03：Windows 扩展路径语义（历史问题）
 
 推荐 P0 只承诺默认大小写不敏感的本地路径。逐目录 case-sensitive、UNC、网络盘与复杂 reparse point 必须通过真机 spike 后再扩展支持矩阵。
 
-### D-07：精确 Development Context 路由
+### PW-04：精确 Development Context 路由（历史问题）
 
-推荐 Project 只聚合展示，Open Request 必须固化精确 context，失效时不回退主 checkout。影响是旧任务可能需要一次默认 context 绑定或用户重新绑定。
+推荐 Project 只聚合展示，旧版 Open Request 必须固化精确 context，失效时不回退主 checkout。该建议仅保留为 PW-04 历史分析，当前路由以正式设计的 Task context 为准。
 
-### D-08：P0 worktree 生命周期
+### PW-05：P0 worktree 生命周期（历史问题）
 
-推荐 P0 只识别已有 worktree。若加入创建/删除，需要增加服务端互斥、operation journal、脏工作树权限和崩溃恢复，不能直接复制 `pi-web` 的现有 API。
+推荐 P0 只识别已有 worktree。若加入创建/删除，需要增加服务端互斥、operation journal、脏工作树工作上下文和崩溃恢复，不能直接复制 `pi-web` 的现有 API；该建议仅保留为 PW-05 历史分析。
 
 ## 7. 本次验证说明
 

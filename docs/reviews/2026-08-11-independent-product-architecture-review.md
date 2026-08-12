@@ -1,9 +1,11 @@
 # Pi Taskboard 独立产品与系统架构审查
 
 > 审查日期：2026-08-11  
-> 审查对象：重写后的 `product-design.md`、`high-level-design.md`（1.0-draft）  
-> 审查性质：修订前、只读、独立审查  
-> 审查模型：`gpt-5.6-sol`，reasoning effort `max`  
+> 审查对象：重写后的 `product-design.md`、`high-level-design.md`（1.0-draft；历史快照）
+> 审查性质：修订前、只读、独立审查；Sections 1–10 保留审查时点结论与原始行号
+> 审查模型：`gpt-5.6-sol`，reasoning effort `max`
+>
+> 当前状态：1.1-draft 已完成本轮整改，尚未完成第二次独立、隔离复审。详见[审查后整改报告](./2026-08-11-post-review-remediation-report.md)；本文件 Sections 1–10 的“不通过”不因整改而改写。
 > 上下文隔离：`fork_turns="none"`，未继承主线程对话或推理摘要  
 > 原始结论：**不通过**
 
@@ -307,3 +309,4 @@
 
 原始结论保持为“不通过”，因为它描述的是修订前 1.0-draft，不能被后续作者自行追溯改成“通过”。1.1-draft 对这些问题的修订由主 Agent 做一致性复核，但**尚未经过第二次独立、隔离上下文复审**。
 
+本节只记录主 Agent 的后续处置，不是第二次独立审查结果。P0/P1/P2 的逐条证据、未采纳建议说明、D-01..D-06 约束和进入开发判断见[审查后整改报告](./2026-08-11-post-review-remediation-report.md)。

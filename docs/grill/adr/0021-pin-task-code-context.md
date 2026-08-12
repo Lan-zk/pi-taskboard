@@ -31,9 +31,8 @@ Task 后续执行不会静默跟随 Project 当前主要目录的变化。每次
 
 P0 可以选择和使用用户已经存在的 checkout 或 Git worktree，但不自动创建、删除、修复或迁移 worktree。自动 worktree 生命周期管理延后评估。
 
-这保留了 dashi-taskboard “创建会话时冻结 Project、Task 与 workspace，映射变化后拒绝静默继续”的核心原则，同时避免把完整 Git 生命周期管理加入第一版。对应代码证据：`E:\File\self\github\dashi-taskboard\server\ai-chat.mjs:134`、`:238`。
+这保留了 dashi-taskboard “创建会话时冻结 Project、Task 与 workspace，映射变化后拒绝静默继续”的核心原则，同时避免把完整 Git 生命周期管理加入第一版。对应代码证据：`refer/dashi-taskboard@25f48966d77bb7e6b839d4b379b5fad0108c2c9b (v0.2.2-17-g25f4896)/server/ai-chat.mjs:134,238`。
 
 ## 用户界面
 
 `Execution Context Snapshot` 仍是内部事实记录，不新增第四个顶层概念。界面只在创建/执行 Task 时展示可理解的“代码位置”，并在需要时允许查看具体目录和 branch/worktree。
-

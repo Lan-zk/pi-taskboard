@@ -29,5 +29,4 @@ ADR-0006 中的 Session Directory 保留，但其含义从“强制受限目录�
 - 运行不可信仓库、无人值守任务或来源不明的项目扩展存在访问当前用户文件和凭据的风险；
 - 用户若需要隔离，第一版只能自行在容器、虚拟机或受限系统账户中运行整个 Taskboard/worker。
 
-Pi 官方明确说明没有内置 sandbox，真实隔离需要 OS、容器或虚拟化边界：`D:\WorkLocal\HuanJ\nodejs\node_modules\@earendil-works\pi-coding-agent\docs\security.md:31-53`。
-
+Pi 官方明确说明没有内置 sandbox，真实隔离需要 OS、容器或虚拟化边界：`refer/pi@v0.84.1 (53fa77ccd8a279eb87e92294ef3687b03ff80112)/packages/coding-agent/docs/security.md:31-53`。

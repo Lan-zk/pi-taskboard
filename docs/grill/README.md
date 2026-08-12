@@ -2,10 +2,10 @@
 
 | 项 | 值 |
 |---|---|
-| 状态 | 核心决策已收敛；正式设计独立审查中 |
+| 状态 | 1.1-draft；整改完成，待第二次隔离复审 |
 | 开始日期 | 2026-08-11 |
 | 方式 | 一次只确认一个问题；事实先查证，产品决策由用户确认 |
-| 当前阶段 | 正式设计与独立架构审查 |
+| 当前阶段 | 1.1-draft 整改完成；待第二次隔离复审 |
 
 ## 目的
 
@@ -19,7 +19,12 @@
 - Pi CLI/TUI 降为安装、启动、配置、诊断和兼容入口，不再承担主要交互流程。
 - `pi-web` 用于研究 Pi session、Agent runtime 和 Browser/本机服务的实现方式，但 Pi Taskboard 不建立在其代码或页面框架之上。
 
-以上是访谈输入方向；涉及范围、架构或安全边界的具体做法，仍以 ADR 的明确状态为准。
+以上是访谈输入方向；涉及范围、架构或安全边界的具体做法，仍以 ADR 的明确状态为准。当前 ADR 与正式设计处于 1.1-draft 整改后、第二次隔离复审前；原审查“不通过”结论是修订前快照，不是本轮复审结论。
+
+## 审查与整改
+
+- [原独立产品与系统架构审查（修订前历史快照）](../reviews/2026-08-11-independent-product-architecture-review.md)
+- [2026-08-11 审查后整改报告](../reviews/2026-08-11-post-review-remediation-report.md)
 
 ## 文档
 
@@ -50,6 +55,21 @@
 - [ADR-0024：采用 Vite SPA、独立 Node daemon 与 Pi Session Worker](./adr/0024-technical-architecture-baseline.md)
 - [已采用的推荐默认项](./recommended-defaults.md)
 - [剩余高影响决策](./open-decisions.md)
+
+## 待决策 D-01～D-06
+
+以下六项仍保持 pending；它们只限制各自的实现或发布区块，不得由实现者默选为全局默认。详情见[开放决策](./open-decisions.md)和[产品设计第 17 节](../design/product-design.md#17-仍待用户决策)。
+
+- [D-01：P0 安装载体](../design/product-design.md#d-01p0-安装载体)
+- [D-02：Windows 10 是否属于正式支持](../design/product-design.md#d-02windows-10-是否属于正式支持)
+- [D-03：macOS Intel 是否与首发同步正式支持](../design/product-design.md#d-03macos-intel-是否与首发同步正式支持)
+- [D-04：用户全局 Pi 资源的继承范围](../design/product-design.md#d-04用户全局-pi-资源的继承范围)
+- [D-05：执行过的 Task 是否允许在 P0 永久删除](../design/product-design.md#d-05执行过的-task-是否允许在-p0-永久删除)
+- [D-06：OAuth refresh 是否可写用户全局 `auth.json`](../design/product-design.md#d-06oauth-refresh-是否可写用户全局-authjson)
+
+## 固定参考快照
+
+四个本地 checkout 的锁定 URL、commit、ref 和证据角色见[`docs/references.lock.json`](../references.lock.json)。`refer/` 由本地 `.git/info/exclude` 排除，不要提交它；按 manifest 逐项 `git clone <url> <checkout>`、`git -C <checkout> fetch --tags --prune origin`、`git -C <checkout> cat-file -e <commit>^{commit}`、`git -C <checkout> checkout --detach <commit>`，再用 `git -C <checkout> rev-parse HEAD` 与 manifest commit 比对；有 `ref` 时再核对 `git -C <checkout> rev-parse <ref>^{commit}`。Pi 源代码主张必须使用 `git -C refer/pi show <commit>:<path>`，当前 `refer/pi` HEAD 即使更新也不是证据；完整示例和排除边界校验见[设计 README](../design/README.md#固定参考快照与可复现校验)。
 
 ## 当前访谈位置
 

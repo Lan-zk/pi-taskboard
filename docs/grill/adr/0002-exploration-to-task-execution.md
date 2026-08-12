@@ -16,4 +16,4 @@
 
 ## 后续依赖
 
-`Task` 与 Session 的关系已由 ADR-0012、ADR-0013 明确。“会话正忙”表示它正在正式执行另一个 Task；“任务正忙”表示它正由另一个 Session 正式执行。目录、分支/worktree 和权限只作为内部 Execution Context Snapshot 保存。
+`Task` 与 Session 的关系已由 ADR-0012、ADR-0013 明确。“会话正忙”表示它正在正式执行另一个 Task；“任务正忙”表示它正由另一个 Session 正式执行。工作目录、分支/worktree 和上下文边界信息只作为内部 Execution Context Snapshot 保存，用于路由与历史一致性，不是安全访问控制；P0 的真实安全边界按 ADR-0019。

@@ -18,6 +18,6 @@
 
 这不再是远期附加功能，而是 Web-first 产品定位成立的必要闭环。
 
-## 暂不包含
+## 暂不包含与已确定边界
 
-session fork、复杂模型配置、终端模拟器、完整 Pi extension UI 和 worktree 生命周期管理是否进入首版，仍需分别决策。
+session fork、复杂模型配置和终端模拟器仍不进入 P0。常用项目资源与标准 Web extension UI 按 ADR-0022 纳入首版闭环；技术架构与 daemon/worker 边界按 ADR-0024 执行；自动 worktree 生命周期管理仍按 ADR-0021 留待后续评估，不再把这些事项描述为尚未选择的首版架构。

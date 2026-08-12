@@ -17,7 +17,8 @@ Inbox Task 可以：
 
 Inbox Task 在读取或修改项目代码前必须由用户选择 Project。Pi 不得自行猜测最近使用的 Project 或目录。
 
+正式执行 Inbox Task 时，Execution Context Snapshot 使用 `task_directory_only`：只包含已验证的 Task/Session Directory、显式附加文件，并固定 `projectAccess=false`。Project/context 外键为空不等于没有 snapshot；访问 Project、Git 或代码目录的能力必须确定性拒绝。
+
 ## 理由
 
 用户可能先捕捉一个模糊问题，尚不知道它属于哪个项目。允许 Inbox 可以降低记录阻力，同时把“访问代码目录”保留为明确授权边界。
-
